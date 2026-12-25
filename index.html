@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>وين الحد؟ — النموذج المطوّر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f2f2f4; --bg2:#e7e7ec;
+    --ink:#101013; --ink2:#4e4f58; --ink3:#83848e;
+    --card:rgba(255,255,255,.80); --card-solid:#ffffff;
+    --line:rgba(16,16,19,.10); --line2:rgba(16,16,19,.20);
+    --btn:#101013; --btn-ink:#ffffff;
+    --red:#c81e1e; --red-bg:#fef2f2; --red-line:#f0a8a8; --red-solid:#d92d20;
+    --amber:#8a5200; --amber-bg:#fff8e6; --amber-line:#e3c46a; --amber-solid:#e6a817;
+    --green:#05603a; --green-bg:#ecfdf3; --green-line:#8fd9b4; --green-solid:#079455;
+    --shadow:0 22px 56px rgba(16,16,19,.11), 0 2px 10px rgba(16,16,19,.06);
+    --radius:28px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#09090b; --bg2:#15151a;
+      --ink:#f4f4f6; --ink2:#bcbdc6; --ink3:#83848e;
+      --card:rgba(255,255,255,.06); --card-solid:#17171c;
+      --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.22);
+      --btn:#f4f4f6; --btn-ink:#101013;
+      --red:#ff9d94; --red-bg:rgba(217,45,32,.15); --red-line:rgba(255,157,148,.5);
+      --amber:#ffcf6b; --amber-bg:rgba(230,168,23,.14); --amber-line:rgba(255,207,107,.5);
+      --green:#5fd69a; --green-bg:rgba(7,148,85,.16); --green-line:rgba(95,214,154,.5);
+      --shadow:0 22px 56px rgba(0,0,0,.5), 0 2px 10px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background:
+      radial-gradient(950px 520px at 88% -12%, var(--bg2), transparent 62%),
+      radial-gradient(760px 500px at 2% 112%, var(--bg2), transparent 55%),
+      var(--bg);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:48px; -webkit-tap-highlight-color:transparent}
+  button:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
+  a{color:inherit}
+  .wrap{max-width:920px; margin:0 auto; padding:22px 16px 44px}
+  .hidden{display:none !important}
+  .glass{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    backdrop-filter:blur(16px) saturate(1.35); -webkit-backdrop-filter:blur(16px) saturate(1.35);
+  }
+  .presenter{color:var(--ink2); font-size:1.02rem; font-weight:500}
+  .presenter b{color:var(--ink); font-weight:700}
+  .disclaimer{
+    display:flex; gap:10px; align-items:flex-start;
+    color:var(--ink2); font-size:.9rem; line-height:1.75;
+    border:1px dashed var(--line2); border-radius:16px; padding:13px 15px;
+  }
+  .disclaimer svg{flex:0 0 auto; margin-top:3px; color:var(--ink3)}
+  .avatar{
+    width:50px; height:50px; border-radius:50%; flex:0 0 auto;
+    display:grid; place-items:center; font-weight:700; font-size:1.2rem;
+    background:var(--btn); color:var(--btn-ink);
+    box-shadow:inset 0 0 0 2px var(--card-solid), 0 5px 14px rgba(0,0,0,.18);
+  }
+  .avatar.hareth{background:var(--card-solid); color:var(--ink); border:2px solid var(--ink)}
+  .who{font-weight:700; font-size:1.05rem; line-height:1.35}
+  .who small{display:block; font-weight:500; color:var(--ink3); font-size:.82rem; margin-top:2px}
+
+  /* ---------- start ---------- */
+  .hero{padding:48px 30px 32px; text-align:center; margin-top:14px}
+  .mark{
+    width:82px; height:82px; border-radius:24px; margin:0 auto 22px;
+    background:var(--btn); color:var(--btn-ink);
+    display:grid; place-items:center;
+    box-shadow:0 16px 36px rgba(0,0,0,.26);
+  }
+  h1{font-size:clamp(2.7rem, 9vw, 4.1rem); margin:0 0 8px; font-weight:700; letter-spacing:-.5px; line-height:1.15}
+  .hero .presenter{font-size:1.1rem; margin:0 0 22px}
+  .hero .lead{color:var(--ink2); font-size:1.16rem; line-height:1.95; max-width:640px; margin:0 auto 28px}
+  .hosts{
+    display:flex; justify-content:center; align-items:center; gap:14px 34px; flex-wrap:wrap;
+    margin:0 auto 30px;
+  }
+  .host{display:flex; align-items:center; gap:12px; text-align:right}
+  .legend{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:740px; margin:0 auto 28px; text-align:right}
+  .legend .item{border:1px solid var(--line); border-radius:18px; padding:16px; background:var(--card-solid)}
+  .legend .item .t{font-weight:700; font-size:1.05rem; display:flex; align-items:center; gap:9px; margin-bottom:6px}
+  .legend .item p{margin:0; color:var(--ink2); font-size:.92rem; line-height:1.7}
+  .dot{width:13px; height:13px; border-radius:50%; flex:0 0 auto}
+  .dot.red{background:var(--red-solid)} .dot.amber{background:var(--amber-solid)} .dot.green{background:var(--green-solid)}
+  .how{display:flex; flex-wrap:wrap; justify-content:center; gap:10px 26px; color:var(--ink2); font-size:.98rem; margin-bottom:30px}
+  .how span{display:inline-flex; align-items:center; gap:8px}
+  .how svg{color:var(--ink3)}
+  .cta{
+    background:var(--btn); color:var(--btn-ink); border:0; border-radius:18px;
+    padding:17px 52px; font-size:1.22rem; font-weight:700; min-height:62px;
+    box-shadow:0 14px 32px rgba(0,0,0,.24); transition:transform .15s ease;
+  }
+  .cta:hover{transform:translateY(-2px)}
+  .cta:active{transform:translateY(0) scale(.99)}
+  .hero .disclaimer{max-width:720px; margin:30px auto 0; text-align:right}
+
+  /* ---------- game ---------- */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:6px 2px 16px; flex-wrap:wrap}
+  .topbar .brand{font-weight:700; font-size:1.18rem; line-height:1.3}
+  .topbar .brand small{display:block; font-weight:500; color:var(--ink3); font-size:.78rem}
+
+  .segments{display:flex; gap:5px; margin-bottom:9px}
+  .segments i{flex:1; height:9px; border-radius:99px; background:var(--line); transition:background .4s ease}
+  .segments i.done{background:var(--ink)}
+  .progress-meta{display:flex; justify-content:space-between; color:var(--ink3); font-size:.9rem; margin-bottom:16px; font-variant-numeric:tabular-nums}
+
+
+  .stage{padding:30px 30px 28px}
+  .stage.swap{animation:swap .38s ease both}
+  @keyframes swap{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  .speaker{display:flex; align-items:center; gap:13px; margin-bottom:20px}
+  .axis-tag{
+    margin-inline-start:auto; font-size:.84rem; font-weight:600; color:var(--ink2);
+    border:1px solid var(--line2); border-radius:999px; padding:6px 14px; white-space:nowrap;
+  }
+  .scenario-text{
+    font-size:clamp(1.45rem, 4.6vw, 2rem); line-height:1.75; font-weight:600;
+    margin:0 0 10px; min-height:2.6em; display:flex; align-items:center;
+  }
+  .question{font-weight:700; font-size:1.05rem; margin:0 0 16px; color:var(--ink2)}
+  .answers{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .answer{
+    text-align:right; border-radius:20px; padding:20px 18px; min-height:148px;
+    background:var(--card-solid); border:2px solid var(--line2); color:var(--ink);
+    display:flex; flex-direction:column; gap:8px; align-items:flex-start;
+    transition:border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .answer:hover:not(:disabled){transform:translateY(-3px)}
+  .answer:active:not(:disabled){transform:scale(.985)}
+  .answer .ic{width:46px; height:46px; border-radius:14px; display:grid; place-items:center}
+  .answer .t{font-weight:700; font-size:1.18rem; line-height:1.4}
+  .answer .s{color:var(--ink2); font-size:.92rem; line-height:1.6}
+  .answer[data-k="corrupt"] .ic{background:var(--red-bg); color:var(--red)}
+  .answer[data-k="gray"] .ic{background:var(--amber-bg); color:var(--amber)}
+  .answer[data-k="legal"] .ic{background:var(--green-bg); color:var(--green)}
+  .answer[data-k="corrupt"]:hover:not(:disabled){border-color:var(--red-solid)}
+  .answer[data-k="gray"]:hover:not(:disabled){border-color:var(--amber-solid)}
+  .answer[data-k="legal"]:hover:not(:disabled){border-color:var(--green-solid)}
+  .answer:disabled{cursor:default; opacity:.5}
+  .answer.is-correct{opacity:1; border-width:2.5px}
+  .answer.is-correct[data-k="corrupt"]{border-color:var(--red-solid); background:var(--red-bg)}
+  .answer.is-correct[data-k="gray"]{border-color:var(--amber-solid); background:var(--amber-bg)}
+  .answer.is-correct[data-k="legal"]{border-color:var(--green-solid); background:var(--green-bg)}
+  .answer.is-chosen-wrong{opacity:1; border-color:var(--ink); border-style:dashed}
+  .answer .badge{display:none; font-size:.8rem; font-weight:700; padding:4px 12px; border-radius:999px; background:var(--btn); color:var(--btn-ink)}
+  .answer.is-correct .badge, .answer.is-chosen-wrong .badge{display:inline-block}
+
+  .verdict{margin-top:24px; border-top:1px solid var(--line); padding-top:22px; animation:rise .4s ease both}
+  @keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .verdict-head{display:flex; align-items:center; gap:13px; margin-bottom:14px; flex-wrap:wrap}
+  .verdict-chip{font-weight:700; padding:8px 18px; border-radius:999px; font-size:1rem; border:1.5px solid; margin-inline-start:auto}
+  .verdict-chip.corrupt{color:var(--red); background:var(--red-bg); border-color:var(--red-line)}
+  .verdict-chip.gray{color:var(--amber); background:var(--amber-bg); border-color:var(--amber-line)}
+  .verdict-chip.legal{color:var(--green); background:var(--green-bg); border-color:var(--green-line)}
+  .explain{line-height:1.95; font-size:1.14rem; margin:0 0 15px}
+  .source{
+    display:flex; gap:10px; align-items:flex-start; background:var(--card-solid);
+    border:1px solid var(--line); border-radius:16px; padding:14px 16px;
+    font-size:.97rem; line-height:1.85; color:var(--ink2);
+  }
+  .source svg{flex:0 0 auto; margin-top:4px; color:var(--ink3)}
+  .source b{color:var(--ink)}
+  .next-row{display:flex; justify-content:flex-start; margin-top:22px}
+  .next-btn{
+    background:var(--btn); color:var(--btn-ink); border:0; border-radius:16px;
+    padding:15px 40px; font-weight:700; font-size:1.12rem; min-height:58px;
+    display:inline-flex; align-items:center; gap:10px;
+    box-shadow:0 10px 26px rgba(0,0,0,.2); transition:transform .15s ease;
+  }
+  .next-btn:hover{transform:translateY(-2px)}
+  .next-btn:active{transform:scale(.99)}
+
+  /* ---------- result ---------- */
+  .result{padding:40px 30px 30px; text-align:center; margin-top:14px}
+  .result .presenter{margin:0 0 10px}
+  .score-num{font-size:clamp(4.4rem,17vw,6.6rem); font-weight:700; line-height:1; font-variant-numeric:tabular-nums}
+  .score-num small{font-size:1.5rem; color:var(--ink3); font-weight:600}
+  .band{font-size:1.7rem; font-weight:700; margin:12px 0 9px}
+  .band-desc{color:var(--ink2); line-height:2; max-width:600px; margin:0 auto 28px; font-size:1.08rem}
+  .meter{max-width:680px; margin:0 auto 8px}
+  .meter-track{display:flex; gap:4px}
+  .meter-track i{flex:1; height:13px; border-radius:7px; opacity:.25; transition:opacity .5s ease}
+  .meter-track i.on{opacity:1}
+  .meter-labels{display:flex; justify-content:space-between; color:var(--ink3); font-size:.78rem; margin-top:7px; font-variant-numeric:tabular-nums}
+  .stats{display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:26px 0 6px}
+  .stat{border:1px solid var(--line); background:var(--card-solid); border-radius:18px; padding:16px 24px; min-width:128px}
+  .stat b{display:block; font-size:1.65rem; font-variant-numeric:tabular-nums}
+  .stat span{color:var(--ink2); font-size:.9rem}
+  .panel{text-align:right; border:1px solid var(--line); background:var(--card-solid); border-radius:20px; padding:22px; margin-top:20px}
+  .panel h2{font-size:1.14rem; margin:0 0 13px; display:flex; align-items:center; gap:10px}
+  .panel p{margin:0; line-height:2; color:var(--ink2); font-size:1.02rem}
+  .panel p b{color:var(--ink)}
+  .axis-row{display:grid; grid-template-columns:170px 1fr 54px; align-items:center; gap:13px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:.98rem}
+  .axis-row:last-child{border-bottom:0}
+  .axis-bar{height:9px; border-radius:99px; background:var(--line); overflow:hidden}
+  .axis-bar i{display:block; height:100%; background:var(--ink); border-radius:99px; transition:width .8s ease}
+  .axis-pct{text-align:left; font-weight:700; font-variant-numeric:tabular-nums}
+  details.review{margin-top:20px; text-align:right; border:1px solid var(--line); background:var(--card-solid); border-radius:20px; padding:6px 22px}
+  details.review summary{cursor:pointer; font-weight:700; font-size:1.05rem; padding:16px 0; min-height:52px; display:flex; align-items:center}
+  .review-item{padding:14px 0; border-top:1px dashed var(--line); font-size:.97rem; line-height:1.9}
+  .review-item .rt{font-weight:600}
+  .review-item .rm{color:var(--ink2)}
+  .rpill{display:inline-block; font-size:.78rem; font-weight:700; padding:2px 11px; border-radius:999px; border:1.5px solid; vertical-align:middle}
+  .rpill.corrupt{color:var(--red); background:var(--red-bg); border-color:var(--red-line)}
+  .rpill.gray{color:var(--amber); background:var(--amber-bg); border-color:var(--amber-line)}
+  .rpill.legal{color:var(--green); background:var(--green-bg); border-color:var(--green-line)}
+  .sources{margin-top:24px; text-align:right; font-size:.94rem; color:var(--ink2); line-height:2.1}
+  .sources b{color:var(--ink)}
+  .sources a{text-decoration:underline; text-underline-offset:3px; padding:5px 0; display:inline-block}
+  .result-actions{display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:28px}
+  .ghost-btn{
+    background:var(--card-solid); color:var(--ink); border:2px solid var(--line2); border-radius:18px;
+    padding:15px 34px; font-size:1.1rem; font-weight:700; min-height:62px;
+    display:inline-flex; align-items:center; gap:10px; transition:border-color .15s ease, transform .15s ease;
+  }
+  .ghost-btn:hover{border-color:var(--ink); transform:translateY(-2px)}
+  .copy-note{margin-top:14px; color:var(--green); font-weight:700; font-size:.98rem; min-height:1.5em}
+  .result .disclaimer{margin-top:22px; text-align:right}
+  .result-foot{margin-top:24px; color:var(--ink3); font-size:.92rem}
+
+  @media (max-width:640px){
+    .wrap{padding:14px 12px 36px}
+    .hero{padding:36px 18px 26px}
+    .legend{grid-template-columns:1fr}
+    .stage{padding:22px 17px}
+    .scenario-text{min-height:0}
+    .answers{grid-template-columns:1fr}
+    .answer{min-height:78px; flex-direction:row; align-items:center; gap:15px; padding:16px}
+    .answer .txt{flex:1}
+    .answer .ic{width:44px; height:44px}
+    .axis-row{grid-template-columns:124px 1fr 48px; gap:10px; font-size:.9rem}
+    .result{padding:30px 17px 24px}
+    .axis-tag{display:none}
+    .verdict-chip{margin-inline-start:0}
+    .cta{width:100%; padding:17px 20px}
+    .result-actions .cta, .result-actions .ghost-btn{flex:1 1 100%; justify-content:center}
+    .next-btn{width:100%; justify-content:center}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ======= شاشة البداية ======= -->
+  <section id="screen-start" class="glass hero">
+    <div class="mark" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></div>
+    <h1>وين الحد؟</h1>
+    <p class="presenter">يقدّمها <b>نادي الحقوق - جامعة الملك عبدالعزيز</b> — مؤتمر مكافحة الفساد</p>
+    <p class="lead">١٠ مواقف قصيرة من الحياة اليومية، وكل موقف له حدّ يرسمه النظام السعودي. صنّف كل تصرّف، ونتيجتك تبقى مخفية حتى آخر موقف: هل إجاباتك أقرب لمنطقة الخطر، أم محايدة، أم بعيدة عن الفساد؟</p>
+
+    <div class="hosts">
+      <div class="host">
+        <div class="avatar" aria-hidden="true">م</div>
+        <div class="who">الموقف<small>يُعرض عليك لتصنّفه</small></div>
+      </div>
+      <div class="host">
+        <div class="avatar hareth" aria-hidden="true">ح</div>
+        <div class="who">الحارث سيد<small>يشرح لك الحكم ومادته</small></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="item">
+        <div class="t"><span class="dot red"></span>فساد صريح</div>
+        <p>جريمة يعاقب عليها النظام، مثل الرشوة وأخذ المال العام.</p>
+      </div>
+      <div class="item">
+        <div class="t"><span class="dot amber"></span>منطقة رمادية أو مخالفة</div>
+        <p>ليست جريمة صريحة، لكنها مخالفة تحتاج تصحيحًا أو إفصاحًا.</p>
+      </div>
+      <div class="item">
+        <div class="t"><span class="dot green"></span>تصرف نظامي</div>
+        <p>داخل الحد المسموح، حتى لو بدا شكله مريبًا أول مرة.</p>
+      </div>
+    </div>
+
+    <div class="how">
+      <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 مواقف · دقيقة إلى دقيقتين</span>
+      <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16"/><path d="M8 15v-4m4 4V8m4 7v-6"/></svg>نتيجتك من ١٠٠ نقطة</span>
+      <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>كل حكم موثّق بمادته</span>
+    </div>
+
+    <button class="cta" id="btn-start" type="button">ابدأ اللعبة</button>
+
+    <div class="disclaimer">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>
+      <span>لعبة توعوية لقياس وعيك بحدود الفساد، وليست استشارة قانونية. الحكم النهائي على أي واقعة حقيقية يعود للجهات المختصة بحسب ظروفها.</span>
+    </div>
+  </section>
+
+  <!-- ======= شاشة اللعب ======= -->
+  <section id="screen-game" class="hidden" aria-label="اللعبة">
+    <div class="topbar">
+      <div class="brand">وين الحد؟<small>يقدّمها نادي الحقوق - جامعة الملك عبدالعزيز — مؤتمر مكافحة الفساد</small></div>
+    </div>
+
+    <div class="segments" id="segments" role="progressbar" aria-label="التقدم" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+    <div class="progress-meta"><span id="progress-text">الموقف 1 من 10</span><span>نتيجتك تظهر في النهاية</span></div>
+
+    <div class="glass stage" id="stage">
+      <div class="speaker">
+        <div class="avatar" aria-hidden="true">م</div>
+        <div class="who">الموقف<small>اقرأه وصنّف التصرف</small></div>
+        <span class="axis-tag" id="axis-tag"></span>
+      </div>
+      <p class="scenario-text" id="sc-text"></p>
+      <p class="question">وين الحد هنا؟</p>
+      <div class="answers" id="answers">
+        <button class="answer" type="button" data-k="corrupt">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span>
+          <span class="txt"><span class="t">فساد صريح</span><br /><span class="s">جريمة يعاقب عليها النظام</span></span>
+          <span class="badge"></span>
+        </button>
+        <button class="answer" type="button" data-k="gray">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg></span>
+          <span class="txt"><span class="t">منطقة رمادية أو مخالفة</span><br /><span class="s">تحتاج إفصاحًا أو تصحيحًا</span></span>
+          <span class="badge"></span>
+        </button>
+        <button class="answer" type="button" data-k="legal">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="txt"><span class="t">تصرف نظامي</span><br /><span class="s">داخل الحد المسموح</span></span>
+          <span class="badge"></span>
+        </button>
+      </div>
+
+      <div class="verdict hidden" id="verdict" aria-live="polite">
+        <div class="verdict-head">
+          <div class="avatar hareth" aria-hidden="true">ح</div>
+          <div class="who">الحارث سيد<small>يشرح لك الحكم</small></div>
+          <span class="verdict-chip" id="verdict-chip"></span>
+        </div>
+        <p class="explain" id="verdict-explain"></p>
+        <div class="source">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          <span id="verdict-source"></span>
+        </div>
+        <div class="next-row">
+          <button class="next-btn" id="btn-next" type="button"><span id="next-label">الموقف التالي</span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= شاشة النتيجة ======= -->
+  <section id="screen-result" class="glass result hidden" aria-label="النتيجة">
+    <p class="presenter">يقدّمها <b>نادي الحقوق - جامعة الملك عبدالعزيز</b> — مؤتمر مكافحة الفساد</p>
+    <div class="score-num"><span id="final-score">0</span><small> / 100</small></div>
+    <div class="band" id="final-band"></div>
+    <p class="band-desc" id="final-desc"></p>
+
+    <div class="meter" aria-hidden="true">
+      <div class="meter-track" id="meter-track">
+        <i style="background:#d92d20"></i><i style="background:#e06a1b"></i><i style="background:#e6a817"></i><i style="background:#5aa469"></i><i style="background:#079455"></i>
+      </div>
+      <div class="meter-labels"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stat-full">0</b><span>إجابة صحيحة</span></div>
+      <div class="stat"><b id="stat-half">0</b><span>إجابة قريبة</span></div>
+      <div class="stat"><b id="stat-zero">0</b><span>إجابة خاطئة</span></div>
+      <div class="stat"><b id="stat-streak">0</b><span>أطول سلسلة صحيحة</span></div>
+    </div>
+
+    <div class="panel" id="weak-panel">
+      <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span id="weak-title">أضعف محور عندك</span></h2>
+      <p id="weak-text"></p>
+    </div>
+
+    <div class="panel">
+      <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V6m0 14h16"/><path d="M8 16v-5m4 5V8m4 8v-3"/></svg>أداؤك حسب المحور</h2>
+      <div id="axis-rows"></div>
+    </div>
+
+    <details class="review">
+      <summary>مراجعة المواقف العشرة وأحكامها</summary>
+      <div id="review-list"></div>
+    </details>
+
+    <div class="sources">
+      <b>مصادر الأحكام:</b><br />
+      <a href="https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/75e963c8-9ff3-4d10-88a4-a9a700f17f21/1" target="_blank" rel="noopener">نظام مكافحة الرشوة — هيئة الخبراء بمجلس الوزراء</a><br />
+      <a href="https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/a8ebff8e-412c-4f67-ac5f-b1ca008d18d9/1" target="_blank" rel="noopener">نظام هيئة الرقابة ومكافحة الفساد — هيئة الخبراء بمجلس الوزراء</a><br />
+      <a href="https://www.kfu.edu.sa/ar/Sustainability/Documents/KFU_Sustainability/Corruption.html" target="_blank" rel="noopener">مدونة قواعد السلوك الوظيفي وأخلاقيات الوظيفة العامة (قرار مجلس الوزراء رقم 555)</a>
+    </div>
+
+    <div class="result-actions">
+      <button class="ghost-btn" id="btn-copy" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copy-label">انسخ نتيجتي</span>
+      </button>
+      <button class="ghost-btn hidden" id="btn-share" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2m-6.8 6 6.8 3.2"/></svg>
+        شارك نتيجتي
+      </button>
+      <button class="cta" id="btn-restart" type="button">العب مرة ثانية</button>
+    </div>
+    <p class="copy-note" id="copy-note" aria-live="polite"></p>
+
+    <div class="disclaimer">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>
+      <span>لعبة توعوية لقياس وعيك بحدود الفساد، وليست استشارة قانونية. الحكم النهائي على أي واقعة حقيقية يعود للجهات المختصة بحسب ظروفها.</span>
+    </div>
+    <p class="result-foot">«وين الحد؟» — يقدّمها نادي الحقوق - جامعة الملك عبدالعزيز في مؤتمر مكافحة الفساد</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var LABELS = { corrupt:"فساد صريح", gray:"منطقة رمادية أو مخالفة", legal:"تصرف نظامي" };
+
+  /* بنك مواقف ثابت موثّق بالمادة — مواقف قصيرة بلغة يومية للفئة العامة */
+  var BANK = [
+    { id:1, axis:"bribery", diff:1, answer:"corrupt",
+      text:"دفعت مبلغًا لموظف عشان يخلّص معاملتك النظامية بسرعة قبل غيرك.",
+      explain:"حتى لو معاملتك سليمة أصلًا، الدفع مقابل تسريعها رشوة؛ لأنك اشتريت ميزة لا يستحقها غيرك.",
+      source:"<b>نظام مكافحة الرشوة — المادة الأولى:</b> قبول الموظف عطية لأداء عمل من أعمال وظيفته رشوة «ولو كان هذا العمل مشروعًا»." },
+    { id:3, axis:"bribery", diff:3, answer:"gray",
+      text:"موظف يقبل خصمًا خاصًا كبيرًا من مورّد يتعامل رسميًا مع جهته.",
+      explain:"ما فيه مقابل محدد يجعلها رشوة صريحة هنا، لكنها مخالفة ممنوعة؛ لأن الخصم الخاص يهدد حياد الموظف تجاه هذا المورّد.",
+      source:"<b>مدونة قواعد السلوك الوظيفي — المادة الخامسة عشرة:</b> تحظر قبول الهدايا والمزايا والخصومات الخاصة من الموردين الذين لهم معاملات مع جهة الموظف." },
+    { id:4, axis:"wasta", diff:2, answer:"corrupt",
+      text:"واسطة قدّمت معاملتك على ناس قبلك في الدور دون وجه حق.",
+      explain:"الواسطة بلا أي فلوس قد تكون فسادًا؛ فالموظف الذي يخلّ بواجبه بسبب توصية أو وساطة يُعد في حكم المرتشي.",
+      source:"<b>نظام مكافحة الرشوة — المادة الرابعة:</b> الموظف الذي أخلّ بواجباته «نتيجة لرجاء أو توصية أو وساطة، يُعد في حكم المرتشي»." },
+    { id:5, axis:"wasta", diff:2, answer:"corrupt",
+      text:"شخص أخذ منك مالًا ووعدك يطلع لك ترخيصًا بعلاقاته ونفوذه.",
+      explain:"أخذ المال مقابل استعمال النفوذ رشوة، سواء كان النفوذ حقيقيًا أو مجرد ادعاء؛ كذبه لا يبرّئه.",
+      source:"<b>نظام مكافحة الرشوة — المادة الخامسة:</b> أخذ عطية «لاستعمال نفوذ حقيقي أو مزعوم» للحصول على ترخيص أو مزية يُعد رشوة." },
+    { id:6, axis:"conflict", diff:2, answer:"gray",
+      text:"موظف صوّت لشركة أخوه في مناقصة دون ما يخبر جهته.",
+      explain:"المشكلة ليست القرابة، بل إخفاؤها والمشاركة في القرار؛ كان لازم يفصح لجهته أولًا ويبتعد عن التصويت.",
+      source:"<b>مدونة قواعد السلوك الوظيفي — المادة التاسعة عشرة:</b> على الموظف الإفصاح خطيًا عن تعارض المصالح قبل القرار، وألا يشارك في ترسية عقد أحد أقربائه طرف فيه." },
+    { id:7, axis:"conflict", diff:1, answer:"legal",
+      text:"موظف أخبر جهته أن قريبه منافس في مناقصة، وابتعد عن قرارها.",
+      explain:"هذا هو التصرف الصحيح بالضبط: إفصاح قبل القرار وابتعاد عنه. وجود المصلحة ليس مخالفة؛ إخفاؤها هو المخالفة.",
+      source:"<b>مدونة قواعد السلوك الوظيفي — المادة التاسعة عشرة:</b> الإفصاح الخطي عن تعارض المصالح قبل اتخاذ القرار والامتناع عن المشاركة فيه." },
+    { id:9, axis:"money", diff:1, answer:"corrupt",
+      text:"أمين صندوق أخذ لنفسه من فلوس الرسوم اللي في عهدته.",
+      explain:"هذا اعتداء على المال العام واختلاس، حتى لو نوى يرجّعها بعدين؛ نية الإعادة لا تجعل الأخذ مشروعًا.",
+      source:"<b>نظام هيئة الرقابة ومكافحة الفساد — المادة الثانية:</b> الاعتداء على المال العام من جرائم الفساد، وتحظر <b>المدونة في مادتها الرابعة عشرة</b> اختلاسه أو التصرف فيه بغير وجه شرعي." },
+    { id:10, axis:"wasta", diff:1, answer:"legal",
+      text:"مدير رفض واسطة لتوظيف شخص، وطبّق الشروط المعلنة على الجميع.",
+      explain:"رفض الواسطة وتطبيق الشروط المعلنة على الكل هو الحياد المطلوب، مهما كانت مكانة صاحب الواسطة.",
+      source:"<b>مدونة قواعد السلوك الوظيفي — المادة السابعة:</b> على الموظف توخّي الموضوعية والحيادية دون تمييز، ويُحظر قبول المحسوبية أو الوساطة في العمل." },
+    { id:11, axis:"secrecy", diff:3, answer:"gray",
+      text:"موظف فتح بيانات مواطن في نظام جهته بدافع الفضول فقط.",
+      explain:"حتى دون منفعة أو نشر، الاطلاع على بيانات الناس دون حاجة عمل مخالفة؛ صلاحية الدخول ليست إذنًا مفتوحًا للفضول.",
+      source:"<b>مدونة قواعد السلوك الوظيفي — المادة السابعة:</b> حماية سرية المعلومات الشخصية للآخرين ومنع الدخول عليها أو استخدامها دون تفويض أو حاجة عمل." },
+    { id:12, axis:"wasta", diff:2, answer:"legal",
+      text:"ساعدت قريبك يفهم خطوات معاملة منشورة ومتاحة للجميع على الموقع.",
+      explain:"شرح خطوات معلنة للكل دون تقديمه على أحد أو منحه ميزة ليس واسطة؛ الحد يُتجاوز حين تمنح القرابة ميزة لا يحصل عليها غيره.",
+      source:"<b>نظام مكافحة الرشوة — المادة الرابعة</b> تجرّم الإخلال بالواجب نتيجة وساطة، ولا إخلال هنا ما دامت المساعدة متاحة للجميع بالتساوي." }
+  ];
+
+  var AXES = {
+    bribery:{ name:"الرشوة والهدايا", tip:"ركّز على قاعدتين: الدفع لتسريع معاملة سليمة أصلًا رشوة كاملة، والخصومات الخاصة من الموردين ممنوعة لأنها تهدد حياد الموظف تجاههم." },
+    wasta:{ name:"الواسطة واستغلال النفوذ", tip:"الواسطة بلا فلوس قد تكون في حكم الرشوة إذا قدّمت شخصًا على مستحق، والنفوذ المزعوم كالحقيقي. وفي المقابل، شرح الخطوات المعلنة دون ميزة ليس واسطة." },
+    conflict:{ name:"تعارض المصالح", tip:"القاعدة العملية بسيطة: أفصح لجهتك قبل القرار، وابتعد عن المشاركة فيه. وجود المصلحة ليس المشكلة؛ إخفاؤها هو المخالفة." },
+    money:{ name:"المال العام والممتلكات", tip:"فلوس الرسوم في عهدة الموظف مال عام؛ أخذها اعتداء عليه ولو كانت النية إعادتها لاحقًا، ونية الإعادة لا تجعل الأخذ مشروعًا." },
+    secrecy:{ name:"السرية والبيانات", tip:"صلاحية الاطلاع على بيانات الناس مقيدة بحاجة العمل؛ الفضول وحده مخالفة حتى دون منفعة أو نشر." }
+  };
+
+  var BANDS = [
+    { max:20,  title:"داخل منطقة الخطر", desc:"إجاباتك لا تميّز بعد حدود الفساد الأساسية، وتميل لعدّ أفعال خطرة أمورًا عادية. مراجعة شروح المواقف العشرة بداية جيدة لرسم الحد من جديد." },
+    { max:40,  title:"إجاباتك أقرب للفساد", desc:"تميل إجاباتك إلى تبرير أفعال خطرة أو التقليل من شأنها، خصوصًا حين لا تظهر فلوس صريحة أو تبدو النية طيبة. النظام يحكم على الفعل وأثره، لا على النية وحدها." },
+    { max:60,  title:"محايد / رمادي", desc:"تعرف الفساد الصريح غالبًا، لكنك تضيع في المواقف الملتبسة: الهدايا والخصومات وتعارض المصالح. هذه المنطقة الرمادية هي بالضبط حيث تبدأ أغلب القضايا." },
+    { max:80,  title:"بعيد عن الفساد غالبًا", desc:"حدّك واضح في أغلب المواقف، مع ثغرات محددة تستحق الانتباه. راجع أضعف محور عندك أسفل النتيجة لتغلقها." },
+    { max:100, title:"بعيد وحصين", desc:"تميّز حتى الفخاخ الرمادية: دفع لتسريع معاملة سليمة، وواسطة بلا فلوس، وإفصاح يحوّل الموقف المشبوه إلى تصرف نظامي. وعيك بالحدود عالٍ." }
+  ];
+
+  var state = null;
+  function $(id){ return document.getElementById(id); }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+  /* بناء شرائح التقدم العشر */
+  (function buildSegments(){
+    var box = $("segments");
+    for(var i=0;i<10;i++){ box.appendChild(document.createElement("i")); }
+  })();
+
+  function startGame(){
+    state = {
+      remaining: BANK.slice(),
+      current: null,
+      answered: 0,
+      halfPoints: 0,          /* كل موقف: 2 كاملة، 1 قريبة، 0 خاطئة — المجموع 20 */
+      full:0, half:0, zero:0,
+      streak:0, bestStreak:0,
+      lastGain: null,
+      lastAnswers: [],
+      history: []
+    };
+    /* نبدأ بموقف يمسّ الجميع، ثم يتكيّف الترتيب والصعوبة مع الإجابات */
+    var first = state.remaining.filter(function(s){ return s.id===1; })[0];
+    state.remaining = state.remaining.filter(function(s){ return s.id!==1; });
+    state.current = first;
+    $("screen-start").classList.add("hidden");
+    $("screen-result").classList.add("hidden");
+    $("screen-game").classList.remove("hidden");
+    $("copy-note").textContent = "";
+    $("copy-label").textContent = "انسخ نتيجتي";
+    renderScenario(true);
+    window.scrollTo(0,0);
+  }
+
+  function pickNext(){
+    if(!state.remaining.length) return null;
+    var curDiff = state.current ? state.current.diff : 1;
+    var target = curDiff;
+    if(state.lastGain===2) target = Math.min(3, curDiff+1);       /* إجابة صحيحة: موقف أصعب */
+    else if(state.lastGain===0) target = Math.max(1, curDiff-1);  /* إجابة خاطئة: موقف أوضح */
+    var pool = shuffle(state.remaining.slice());
+    var lastTwo = state.lastAnswers.slice(-2);
+    if(lastTwo.length===2 && lastTwo[0]===lastTwo[1]){
+      var varied = pool.filter(function(s){ return s.answer!==lastTwo[0]; });
+      if(varied.length) pool = varied;
+    }
+    pool.sort(function(a,b){ return Math.abs(a.diff-target)-Math.abs(b.diff-target); });
+    var next = pool[0];
+    state.remaining = state.remaining.filter(function(s){ return s.id!==next.id; });
+    return next;
+  }
+
+  function scoreNow(){ return Math.round(state.halfPoints/20*100); }
+  function updateProgress(afterAnswer){
+    var done = state.answered;
+    var shown = afterAnswer ? done : Math.min(done+1, 10);
+    $("progress-text").textContent = "الموقف " + shown + " من 10";
+    $("segments").setAttribute("aria-valuenow", String(done));
+    var segs = $("segments").children;
+    for(var i=0;i<10;i++){
+      segs[i].className = i < done ? "done" : "";
+    }
+  }
+
+  function renderScenario(first){
+    var s = state.current;
+    $("axis-tag").textContent = AXES[s.axis].name;
+    $("sc-text").textContent = s.text;
+    $("verdict").classList.add("hidden");
+    document.querySelectorAll(".answer").forEach(function(b){
+      b.disabled = false;
+      b.classList.remove("is-correct","is-chosen-wrong");
+      b.querySelector(".badge").textContent = "";
+    });
+    if(!first){
+      var stage = $("stage");
+      stage.classList.remove("swap");
+      void stage.offsetWidth;
+      stage.classList.add("swap");
+    }
+    updateProgress(false);
+  }
+
+  function answer(choice){
+    var s = state.current;
+    if(!s || state.answered>=10) return;
+    if(!$("verdict").classList.contains("hidden")) return;
+    var gain;
+    if(choice===s.answer) gain = 2;
+    else if(choice==="gray" || s.answer==="gray") gain = 1;  /* قريبة: رمادي بدل صريح أو العكس */
+    else gain = 0;
+
+    state.halfPoints += gain;
+    state.answered += 1;
+    state.lastGain = gain;
+    state.lastAnswers.push(s.answer);
+    if(gain===2){ state.full++; state.streak++; }
+    else if(gain===1){ state.half++; state.streak = 0; }
+    else { state.zero++; state.streak = 0; }
+    if(state.streak > state.bestStreak) state.bestStreak = state.streak;
+    state.history.push({ scenario:s, choice:choice, gain:gain });
+
+    document.querySelectorAll(".answer").forEach(function(b){
+      b.disabled = true;
+      var k = b.getAttribute("data-k");
+      if(k===s.answer){
+        b.classList.add("is-correct");
+        b.querySelector(".badge").textContent = "الحكم الصحيح";
+      } else if(k===choice){
+        b.classList.add("is-chosen-wrong");
+        b.querySelector(".badge").textContent = "اختيارك";
+      }
+    });
+
+    var chip = $("verdict-chip");
+    chip.className = "verdict-chip " + s.answer;
+    chip.textContent = LABELS[s.answer];
+    $("verdict-explain").textContent = s.explain;
+    $("verdict-source").innerHTML = s.source;
+    $("next-label").textContent = state.answered>=10 ? "شاهد نتيجتك" : "الموقف التالي";
+    $("verdict").classList.remove("hidden");
+    updateProgress(true);
+    $("btn-next").focus({ preventScroll:true });
+    /* على الجوال الشرح أسفل الشاشة — نمرّر إليه بلطف ليراه اللاعب فورًا */
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function(){
+      $("verdict").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block:"nearest" });
+    }, 120);
+  }
+
+  function resultText(){
+    var score = scoreNow();
+    var band = BANDS.filter(function(b){ return score<=b.max; })[0];
+    return "لعبت «وين الحد؟» ونتيجتي " + score + "/100 — " + band.title +
+      " (صحيحة: " + state.full + "، قريبة: " + state.half + " من 10 مواقف).\n" +
+      "يقدّمها نادي الحقوق - جامعة الملك عبدالعزيز في مؤتمر مكافحة الفساد. جرّب: وين حدّك أنت؟";
+  }
+
+  function showResult(){
+    var score = scoreNow();
+    var band = BANDS.filter(function(b){ return score<=b.max; })[0];
+    $("final-band").textContent = band.title;
+    $("final-desc").textContent = band.desc;
+    $("stat-full").textContent = String(state.full);
+    $("stat-half").textContent = String(state.half);
+    $("stat-zero").textContent = String(state.zero);
+    $("stat-streak").textContent = String(state.bestStreak);
+
+    var bandIdx = BANDS.indexOf(band);
+    document.querySelectorAll("#meter-track i").forEach(function(el,i){
+      el.classList.toggle("on", i===bandIdx);
+    });
+
+    /* عدّ تصاعدي للنتيجة */
+    var el = $("final-score");
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced || score===0){ el.textContent = String(score); }
+    else {
+      var t0 = null;
+      var step = function(ts){
+        if(!t0) t0 = ts;
+        var p = Math.min(1, (ts-t0)/900);
+        el.textContent = String(Math.round(score * (1-Math.pow(1-p,3))));
+        if(p<1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    /* أداء المحاور وأضعفها */
+    var perAxis = {};
+    state.history.forEach(function(h){
+      var a = h.scenario.axis;
+      if(!perAxis[a]) perAxis[a] = { got:0, max:0 };
+      perAxis[a].got += h.gain; perAxis[a].max += 2;
+    });
+    var rows = Object.keys(AXES).filter(function(a){ return perAxis[a]; }).map(function(a){
+      return { axis:a, pct: Math.round(perAxis[a].got/perAxis[a].max*100) };
+    });
+    $("axis-rows").innerHTML = rows.map(function(r){
+      return '<div class="axis-row"><span>' + AXES[r.axis].name + '</span>' +
+        '<span class="axis-bar"><i style="width:' + r.pct + '%"></i></span>' +
+        '<span class="axis-pct">' + r.pct + '%</span></div>';
+    }).join("");
+
+    var weakest = rows.slice().sort(function(a,b){ return a.pct-b.pct; })[0];
+    if(weakest.pct===100){
+      $("weak-title").textContent = "لا محور ضعيف عندك";
+      $("weak-text").innerHTML = "أجبت عن مواقف المحاور كلها إجابات كاملة. حافظ على هذا الحد، وذكّر غيرك أن <b>الإفصاح المبكر</b> هو ما يحوّل المواقف الملتبسة إلى تصرفات نظامية.";
+    } else {
+      $("weak-title").textContent = "أضعف محور عندك: " + AXES[weakest.axis].name;
+      $("weak-text").innerHTML = AXES[weakest.axis].tip;
+    }
+
+    $("review-list").innerHTML = state.history.map(function(h, i){
+      var s = h.scenario;
+      var mark = h.gain===2 ? "أصبت" : h.gain===1 ? "قريب" : "أخطأت";
+      return '<div class="review-item"><span class="rt">' + (i+1) + '. ' + s.text + '</span> ' +
+        '<span class="rpill ' + s.answer + '">' + LABELS[s.answer] + '</span><br />' +
+        '<span class="rm">اختيارك: ' + LABELS[h.choice] + ' — ' + mark + '. ' + s.source.replace(/<[^>]+>/g,"") + '</span></div>';
+    }).join("");
+
+    if(navigator.share) $("btn-share").classList.remove("hidden");
+
+    $("screen-game").classList.add("hidden");
+    $("screen-result").classList.remove("hidden");
+    window.scrollTo(0,0);
+  }
+
+  $("btn-start").addEventListener("click", startGame);
+  $("btn-restart").addEventListener("click", startGame);
+  document.querySelectorAll(".answer").forEach(function(b){
+    b.addEventListener("click", function(){ answer(b.getAttribute("data-k")); });
+  });
+  $("btn-next").addEventListener("click", function(){
+    if(state.answered>=10){ showResult(); return; }
+    state.current = pickNext();
+    renderScenario(false);
+    window.scrollTo(0,0);
+  });
+  $("btn-copy").addEventListener("click", function(){
+    var text = resultText();
+    var done = function(){
+      $("copy-label").textContent = "اننسخت نتيجتك";
+      $("copy-note").textContent = "نتيجتك منسوخة — الصقها وشاركها مع من تحب.";
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ $("copy-note").textContent = text; }
+    document.body.removeChild(ta);
+  }
+  $("btn-share").addEventListener("click", function(){
+    if(!navigator.share) return;
+    navigator.share({ title:"وين الحد؟", text: resultText() }).catch(function(){});
+  });
+  document.addEventListener("keydown", function(e){
+    if($("screen-game").classList.contains("hidden")) return;
+    if(!$("verdict").classList.contains("hidden")) return;
+    var map = { "1":"corrupt", "2":"gray", "3":"legal" };
+    if(map[e.key]) answer(map[e.key]);
+  });
+})();
+</script>
+</body>
+</html>
