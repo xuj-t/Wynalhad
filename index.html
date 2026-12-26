@@ -2825,10 +2825,9 @@ var qrcode = function() {
       lastAnswers: [],
       history: []
     };
-    /* نبدأ بموقف يهمّ الجميع، ثم يتكيّف الترتيب والصعوبة مع الإجابات */
-    var first = state.remaining.filter(function(s){ return s.id===1; })[0];
-    state.remaining = state.remaining.filter(function(s){ return s.id!==1; });
-    state.current = first;
+    /* ترتيب عشوائي كامل لكل متسابق، دون نمط متكرر في نوع الحكم */
+    state.remaining = randomOrder();
+    state.current = state.remaining.shift();
     $("screen-start").classList.add("hidden");
     $("screen-result").classList.add("hidden");
     $("screen-qr").classList.add("hidden");
@@ -2839,22 +2838,22 @@ var qrcode = function() {
     window.scrollTo(0,0);
   }
 
+  function randomOrder(){
+    var order, ok, tries = 0;
+    do {
+      order = shuffle(BANK.slice());
+      ok = true;
+      for(var i=2;i<order.length;i++){
+        if(order[i].answer===order[i-1].answer && order[i].answer===order[i-2].answer){ ok=false; break; }
+        if(order[i].axis===order[i-1].axis && order[i].axis===order[i-2].axis){ ok=false; break; }
+      }
+      tries++;
+    } while(!ok && tries<200);
+    return order;
+  }
+
   function pickNext(){
-    if(!state.remaining.length) return null;
-    var curDiff = state.current ? state.current.diff : 1;
-    var target = curDiff;
-    if(state.lastGain===2) target = Math.min(3, curDiff+1);       /* إجابة صحيحة: موقف أصعب */
-    else if(state.lastGain===0) target = Math.max(1, curDiff-1);  /* إجابة خاطئة: موقف أوضح */
-    var pool = shuffle(state.remaining.slice());
-    var lastTwo = state.lastAnswers.slice(-2);
-    if(lastTwo.length===2 && lastTwo[0]===lastTwo[1]){
-      var varied = pool.filter(function(s){ return s.answer!==lastTwo[0]; });
-      if(varied.length) pool = varied;
-    }
-    pool.sort(function(a,b){ return Math.abs(a.diff-target)-Math.abs(b.diff-target); });
-    var next = pool[0];
-    state.remaining = state.remaining.filter(function(s){ return s.id!==next.id; });
-    return next;
+    return state.remaining.length ? state.remaining.shift() : null;
   }
 
   function scoreNow(){ return Math.round(state.halfPoints/20*100); }
