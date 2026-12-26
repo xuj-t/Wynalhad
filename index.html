@@ -214,6 +214,7 @@
   .axis-pct{text-align:left; font-weight:700; font-variant-numeric:tabular-nums}
   details.review{margin-top:20px; text-align:right; border:1px solid var(--line); background:var(--card-solid); border-radius:20px; padding:6px 22px}
   details.review summary{cursor:pointer; font-weight:700; font-size:1.05rem; padding:16px 0; min-height:52px; display:flex; align-items:center}
+  .review-item summary{cursor:pointer; list-style:none}
   .review-item{padding:14px 0; border-top:1px dashed var(--line); font-size:.97rem; line-height:1.9}
   .review-item .rt{font-weight:600}
   .review-item .rm{color:var(--ink2)}
@@ -346,18 +347,8 @@
       <div class="verdict hidden" id="verdict" aria-live="polite">
         <div class="verdict-head">
           <div class="avatar hareth" aria-hidden="true">ح</div>
-          <div class="who">الحارث سيد<small>يشرح لك الحكم</small></div>
+          <div class="who">الحارث سيد<small>الشرح الكامل في النهاية مع التحليل</small></div>
           <span class="verdict-chip" id="verdict-chip"></span>
-        </div>
-        <p class="explain" id="verdict-explain"></p>
-        <div class="source">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-          <span id="verdict-source"></span>
-        </div>
-        <div class="next-row">
-          <button class="next-btn" id="btn-next" type="button"><span id="next-label">الموقف التالي</span>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
-          </button>
         </div>
       </div>
     </div>
@@ -394,8 +385,8 @@
       <div id="axis-rows"></div>
     </div>
 
-    <details class="review">
-      <summary>مراجعة المواقف العشرة وأحكامها</summary>
+    <details class="review" open>
+      <summary>التصحيح والشرح: المواقف العشرة وأحكامها</summary>
       <div id="review-list"></div>
     </details>
 
@@ -597,30 +588,23 @@
 
     document.querySelectorAll(".answer").forEach(function(b){
       b.disabled = true;
-      var k = b.getAttribute("data-k");
-      if(k===s.answer){
-        b.classList.add("is-correct");
-        b.querySelector(".badge").textContent = "الحكم الصحيح";
-      } else if(k===choice){
-        b.classList.add("is-chosen-wrong");
+      if(b.getAttribute("data-k")===choice){
+        b.classList.add(gain===2 ? "is-correct" : "is-chosen-wrong");
         b.querySelector(".badge").textContent = "اختيارك";
       }
     });
 
     var chip = $("verdict-chip");
-    chip.className = "verdict-chip " + s.answer;
-    chip.textContent = LABELS[s.answer];
-    $("verdict-explain").textContent = s.explain;
-    $("verdict-source").innerHTML = s.source;
-    $("next-label").textContent = state.answered>=10 ? "شاهد نتيجتك" : "الموقف التالي";
+    chip.className = "verdict-chip " + (gain===2 ? "legal" : gain===1 ? "gray" : "corrupt");
+    chip.textContent = gain===2 ? "أصبت" : gain===1 ? "قريب من الحد" : "ليس تمامًا";
     $("verdict").classList.remove("hidden");
     updateProgress(true);
-    $("btn-next").focus({ preventScroll:true });
-    /* على الهاتف يظهر الشرح أسفل الشاشة — نمرّر إليه بلطف ليراه اللاعب فورًا */
-    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(function(){
-      $("verdict").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block:"nearest" });
-    }, 120);
+      if(state.answered>=10){ showResult(); return; }
+      state.current = pickNext();
+      renderScenario(false);
+      window.scrollTo(0,0);
+    }, 2000);
   }
 
   function resultText(){
@@ -689,9 +673,10 @@
     $("review-list").innerHTML = state.history.map(function(h, i){
       var s = h.scenario;
       var mark = h.gain===2 ? "أصبت" : h.gain===1 ? "قريب" : "أخطأت";
-      return '<div class="review-item"><span class="rt">' + (i+1) + '. ' + s.text + '</span> ' +
+      return '<details class="review-item"' + (h.gain<2 ? ' open' : '') + '><summary><span class="rt">' + (i+1) + '. ' + s.text + '</span> ' +
         '<span class="rpill ' + s.answer + '">' + LABELS[s.answer] + '</span><br />' +
-        '<span class="rm">اختيارك: ' + LABELS[h.choice] + ' — ' + mark + '. ' + (s.source.match(/src-title">([^<]+)</)||[])[1] + '</span></div>';
+        '<span class="rm">اختيارك: ' + LABELS[h.choice] + ' — ' + mark + '</span></summary>' +
+        '<p class="explain">' + s.explain + '</p><div class="source">' + s.source + '</div></details>';
     }).join("");
 
     if(navigator.share) $("btn-share").classList.remove("hidden");
@@ -705,12 +690,6 @@
   $("btn-restart").addEventListener("click", startGame);
   document.querySelectorAll(".answer").forEach(function(b){
     b.addEventListener("click", function(){ answer(b.getAttribute("data-k")); });
-  });
-  $("btn-next").addEventListener("click", function(){
-    if(state.answered>=10){ showResult(); return; }
-    state.current = pickNext();
-    renderScenario(false);
-    window.scrollTo(0,0);
   });
   $("btn-copy").addEventListener("click", function(){
     var text = resultText();
